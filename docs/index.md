@@ -106,7 +106,7 @@ Additionally, **state machines** can constrain property and action execution:
 !!! tip "Ready to get started?"
     Please see:
 
-    - [Handbook](beginners-guide/articles/servers) section for concepts
+    - [Handbook](handbook/servers) section for concepts
     - Code examples and the [Examples Repository](https://github.com/hololinked-dev/examples) section for hardware-specific implementations
     - Online (live) examples listed on the [project website](https://hololinked.dev)
 

@@ -54,11 +54,11 @@ Endpoint | Description
 ### Meta
 
 To be updated with use cases of modifying the Thing metaclass; in the meantime, there is decent documentation in
-the developer notes: [Thing MetaClass](../../design/metaclasses.md#metaclasses).
+the developer notes: [Thing MetaClass](../design/metaclasses.md#metaclasses).
 
 ### Post Init
 
-To be updated, please refer to the developer notes in the meantime: [Thing Post Init](../../design/metaclasses.md#__post_init__-method).
+To be updated, please refer to the developer notes in the meantime: [Thing Post Init](../design/metaclasses.md#__post_init__-method).
 
 <!-- `Thing` classes define a `__post_init__` method which is invoked after loading properties from a database.
 All initialization logic which depends on database loaded properties can be placed in this method:

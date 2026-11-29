@@ -1,6 +1,6 @@
 # Events
 
-[API Reference](../../api-reference/events/index.md)
+[API Reference](../api-reference/events/index.md)
 
 Events are pushed to the client through a publish-subscribe mechanism through all the protocols. Call the `push()` method on the event to publish data to clients:
 
@@ -32,7 +32,7 @@ class GentecMaestroEnergyMeter(Thing):
 
 ## Subscription
 
-[API Reference](../../api-reference/clients/object-proxy.md#hololinked.client.proxy.ObjectProxy.subscribe_event)
+[API Reference](../api-reference/clients/object-proxy.md#hololinked.client.proxy.ObjectProxy.subscribe_event)
 
 One can subscribe to the event using the attribute name:
 

@@ -13,7 +13,7 @@ descriptor protocol.
 
 ### Untyped/Custom Typed Property
 
-[API Reference](../../../api-reference/property/index.md)
+[API Reference](../../api-reference/property/index.md)
 
 To make a property take any Python value, use the base class `Property`:
 
@@ -109,7 +109,7 @@ The value of the property must be serializable to be read by the clients. Read t
 
 ### Predefined Typed Properties
 
-[API Reference](../../../api-reference/property/typed/index.md)
+[API Reference](../../api-reference/property/typed/index.md)
 
 Certain typed properties are already available in `hololinked.core.properties`,
 defined by `param`:

@@ -1,6 +1,6 @@
 # HTTP
 
-[API Reference](../../../api-reference/protocols/http/index.md)
+[API Reference](../../api-reference/protocols/http/index.md)
 
 ## SSL context
 

@@ -1,6 +1,6 @@
 # Object Proxy
 
-[API Reference](../../api-reference/clients/object-proxy.md)
+[API Reference](../api-reference/clients/object-proxy.md)
 
 `ObjectProxy` is a procedural client meant to consume a `Thing` instance where the interactions with a property, action or event can be abstracted as operations like:
 
@@ -59,7 +59,7 @@ To instantiate an `ObjectProxy`, use the `ClientFactory` for one protocol at a t
     )
     ```
 
-    For ZMQ, one needs to specify the `server_id`, `thing_id` and the `access_point` (say, `TCP` or `IPC`) where the server is accessible. These values are customizable while instantiating an instance of the [`ZMQServer`](../articles/protocols/general.md). If the `run()` method on the `Thing` instance was used, the `server_id` defaults to `thing_id`.    
+    For ZMQ, one needs to specify the `server_id`, `thing_id` and the `access_point` (say, `TCP` or `IPC`) where the server is accessible. These values are customizable while instantiating an instance of the [`ZMQServer`](protocols/general.md). If the `run()` method on the `Thing` instance was used, the `server_id` defaults to `thing_id`.    
  
     When using ZMQ-TCP, on the server side one may specify the address as `access_point="tcp://*:5555"` to bind on all interfaces. On the client side, however, one must use the explicit address containing the machine hostname, like `access_point="tcp://my-raspberry-pi:5555"` or `access_point="tcp://localhost:5555"`.
 

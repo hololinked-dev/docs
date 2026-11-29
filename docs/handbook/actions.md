@@ -1,6 +1,6 @@
 # Actions
 
-[API Reference](../../api-reference/action/index.md)
+[API Reference](../api-reference/action/index.md)
 
 Only methods decorated with `action()` are exposed to clients.
 

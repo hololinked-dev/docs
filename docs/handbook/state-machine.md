@@ -1,4 +1,4 @@
-[API Reference](../../api-reference/state-machine/state-machine.md)
+[API Reference](../api-reference/state-machine/state-machine.md)
 
 The world of physical things is often constrained by certain physical conditions. One may need to constrain operations that are allowed when a `Thing` is said to be in a certain state. For example, a measurement device cannot modify a specific setting if a measurement is ongoing, as this could ruin the measurement. This could be considered as the device being in the `MEASURING` state. Similarly, a device recovering from a fault condition (or `FAULT` state) requires a specific set of operations. To implement these constraints, a finite state machine may be used to prevent property writes or actions. Events are not supported.
 
