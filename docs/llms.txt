@@ -72,7 +72,7 @@ Comprehensive tutorials for getting started with hololinked:
 - **Protocols**: General protocol concepts, HTTP server usage, MQTT integration
 - **Security**: Authentication mechanisms, basic auth like bcrypt & argon2, OAuth, API key auth
 
-**URL**: https://docs.hololinked.dev/beginners-guide/articles/servers/
+**URL**: https://docs.hololinked.dev/handbook/servers/
 
 **Key Examples**:
 - See the examples repository, there is a lot of code for servers and clients on both GitLab and GitHub

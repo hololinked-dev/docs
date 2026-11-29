@@ -1,16 +1,38 @@
 # Events
 
-[API Reference](../../api-reference/events/index.md)
+[API Reference](../api-reference/events/index.md)
 
 Events are pushed to the client through a publish-subscribe mechanism through all the protocols. Call the `push()` method on the event to publish data to clients:
 
 ```py title="Definition" linenums="1" hl_lines="21-23"
---8<-- "docs/beginners-guide/code/events/definition.py:3:25"
+from hololinked.core import Thing, Event, Property
+
+
+class GentecMaestroEnergyMeter(Thing):
+    """
+    Simple example to implement acquisition loops and events
+    to push the captured data. Customize it for your application or
+    implement your own.
+    """
+
+    data_point_event = Event(
+        doc="Event raised when a new data point is available",
+        label="Data Point Event",
+    )
+
+    def loop(self):
+        self._run = True
+        while self._run:
+            self._last_measurement = self.read_current_value()
+            timestamp = datetime.datetime.now().strftime("%H:%M:%S")
+            self.data_point_event.push(
+                dict(timestamp=timestamp, energy=self._last_measurement)
+            )
 ```
 
 ## Subscription
 
-[API Reference](../../api-reference/clients/object-proxy.md#hololinked.client.proxy.ObjectProxy.subscribe_event)
+[API Reference](../api-reference/clients/object-proxy.md#hololinked.client.proxy.ObjectProxy.subscribe_event)
 
 One can subscribe to the event using the attribute name:
 

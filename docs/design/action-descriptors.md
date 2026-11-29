@@ -73,7 +73,7 @@ Picoscope.run_block.to_affordance()
 This type of validation is made possible by constructing a Pydantic model from the type annotations.
 
 For more complex payload validation, one can use JSON schema or Pydantic models (directly). Examples are already included
-in the [handbook](../beginners-guide/articles/actions.md#payload-validation).
+in the [handbook](../handbook/actions.md#payload-validation).
 
 The output payload is not validated.
 

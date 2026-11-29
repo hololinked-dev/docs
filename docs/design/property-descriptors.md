@@ -57,7 +57,7 @@ For example:
                     doc="custom property that defines numpy parameters in __init__") # type: numpy.ndarray
     ```
 
-See the list of predefined types [here](../beginners-guide/articles/properties/index.md#predefined-typed-properties).
+See the list of predefined types [here](../handbook/properties/index.md#predefined-typed-properties).
 
 ## Schema Constrained Properties
 

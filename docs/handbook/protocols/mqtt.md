@@ -1,6 +1,6 @@
 # MQTT
 
-[API Reference](../../../api-reference/protocols/mqtt/index.md)
+[API Reference](../../api-reference/protocols/mqtt/index.md)
 
 MQTT does not support the request-reply pattern in the current implementation of this package,
 although the original v5 specification of the protocol might allow it. Consider using a second protocol like HTTP if your device can support it, for the time being. Contributions are welcome. 

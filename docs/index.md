@@ -90,6 +90,8 @@ Additionally, **state machines** can constrain property and action execution:
 - _Oscilloscope_ - Cannot start a new measurement while one is ongoing
 - _Camera_ - Cannot change exposure time while capturing video
 
+---
+
 ## Benefits you get when you use hololinked
 
 - technology independent and technology extensible architecture -> handles technology changes. 
@@ -101,10 +103,12 @@ Additionally, **state machines** can constrain property and action execution:
 
 ---
 
+<a id="ready-to-get-started"></a>
+
 !!! tip "Ready to get started?"
     Please see:
 
-    - [Handbook](beginners-guide/articles/servers) section for concepts
+    - [Handbook](handbook/servers) section for concepts
     - Code examples and the [Examples Repository](https://github.com/hololinked-dev/examples) section for hardware-specific implementations
     - Online (live) examples listed on the [project website](https://hololinked.dev)
 

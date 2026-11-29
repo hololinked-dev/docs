@@ -1,6 +1,6 @@
 # Object Proxy
 
-[API Reference](../../api-reference/clients/object-proxy.md)
+[API Reference](../api-reference/clients/object-proxy.md)
 
 `ObjectProxy` is a procedural client meant to consume a `Thing` instance where the interactions with a property, action or event can be abstracted as operations like:
 
@@ -59,7 +59,7 @@ To instantiate an `ObjectProxy`, use the `ClientFactory` for one protocol at a t
     )
     ```
 
-    For ZMQ, one needs to specify the `server_id`, `thing_id` and the `access_point` (say, `TCP` or `IPC`) where the server is accessible. These values are customizable while instantiating an instance of the [`ZMQServer`](../articles/protocols/general.md). If the `run()` method on the `Thing` instance was used, the `server_id` defaults to `thing_id`.    
+    For ZMQ, one needs to specify the `server_id`, `thing_id` and the `access_point` (say, `TCP` or `IPC`) where the server is accessible. These values are customizable while instantiating an instance of the [`ZMQServer`](protocols/general.md). If the `run()` method on the `Thing` instance was used, the `server_id` defaults to `thing_id`.    
  
     When using ZMQ-TCP, on the server side one may specify the address as `access_point="tcp://*:5555"` to bind on all interfaces. On the client side, however, one must use the explicit address containing the machine hostname, like `access_point="tcp://my-raspberry-pi:5555"` or `access_point="tcp://localhost:5555"`.
 
@@ -88,13 +88,42 @@ To instantiate an `ObjectProxy`, use the `ClientFactory` for one protocol at a t
 To read and write properties by name, one can use `read_property` and `write_property`, or the dot operator:
 
 ```py title="read and write property" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/sync.py:16:27"
+# create client
+spectrometer = ClientFactory.http(
+    url="http://localhost:8000/spectrometer/resources/wot-td"
+)
+# setting property by name
+spectrometer.write_property("serial_number", "USB2+H15897")
+# setting property with dot operator leads to the same effect
+spectrometer.serial_number = "USB2+H15897"
+
+# similar API for reading property
+print(spectrometer.serial_number)  # prints 'USB2+H15897'
+print(spectrometer.read_property("serial_number"))  # prints 'USB2+H15897'
 ```
 
 To read and write multiple properties:
 
 ```py title="read and write multiple properties" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/sync.py:58:76"
+# read and write multiple properties
+print(
+    spectrometer.read_multiple_properties(
+        names=["integration_time", "trigger_mode"]
+    )
+)
+spectrometer.write_multiple_properties(
+    integration_time=100, nonlinearity_correction=False
+)  # pass properties as keyword arguments
+print(
+    spectrometer.read_multiple_properties(
+        names=[
+            "state",
+            "nonlinearity_correction",
+            "integration_time",
+            "trigger_mode",
+        ]
+    )
+)
 ```
 
 ### invoke actions
@@ -102,13 +131,33 @@ To read and write multiple properties:
 One can also access actions with the dot operator and supply positional and keyword arguments:
 
 ```py title="invoke actions with dot operator" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/sync.py:31:40"
+# normal action call
+# with keyword arguments
+spectrometer.connect(trigger_mode=2, integration_time=1000)
+spectrometer.disconnect()
+# with positional arguments
+spectrometer.connect(2, 1000)
+spectrometer.disconnect()
+# with both positional and keyword arguments
+spectrometer.connect(2, integration_time=1000)
+spectrometer.disconnect()
 ```
 
 One can also use `invoke_action` to invoke an action by name:
 
 ```py title="invoke_action()" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/sync.py:44:55"
+# using invoke_action
+spectrometer.connect()
+spectrometer.invoke_action("disconnect")
+# keyword arguments
+spectrometer.invoke_action("connect", trigger_mode=2, integration_time=1000)
+spectrometer.invoke_action("disconnect")
+# positional arguments
+spectrometer.invoke_action("connect", 2, 1000)
+spectrometer.invoke_action("disconnect")
+# with both positional and keyword arguments
+spectrometer.invoke_action("connect", 2, integration_time=1000)
+spectrometer.invoke_action("disconnect")
 ```
 
 ### oneway scheduling
@@ -116,7 +165,31 @@ One can also use `invoke_action` to invoke an action by name:
 `oneway` scheduling does not fetch return values or exceptions that might occur while executing a property or an action. The server schedules the operation and returns an empty response to the client, allowing it to process further logic. It is possible to set a property, set multiple or all properties or invoke an action in oneway. Other operations are not supported.
 
 ```py title="oneway=True" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/sync.py:79:103"
+# oneway action call
+spectrometer.invoke_action(
+    "connect", trigger_mode=2, integration_time=1000, oneway=True
+)
+spectrometer.invoke_action("disconnect", oneway=True)
+# oneway action with positional arguments
+spectrometer.invoke_action("connect", 2, 1000, oneway=True)
+# write multiple properties one way
+spectrometer.write_multiple_properties(
+    integration_time=100, nonlinearity_correction=False, oneway=True
+)
+# read multiple properties one way not supported
+# as return value is mandatory
+print(
+    spectrometer.read_multiple_properties(
+        names=[
+            "state",
+            "nonlinearity_correction",
+            "integration_time",
+            "trigger_mode",
+        ]
+    )
+)
+# write property one way
+spectrometer.write_property("integration_time", 100, oneway=True)
 ```
 
 Simply provide the keyword argument `oneway=True` to the operation method.
@@ -128,7 +201,39 @@ Simply provide the keyword argument `oneway=True` to the operation method.
 `noblock` allows scheduling a property or action and collecting the reply later:
 
 ```py title="noblock=True" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/sync.py:107:139"
+# no block calls
+spectrometer1_proxy = ClientFactory.zmq(
+    server_id="server1",
+    thing_id="spectrometer1",
+    access_point="tcp://mypc1:8000",
+)
+spectrometer2_proxy = ClientFactory.http(
+    url="http://mypc2:8000/spectrometer2/resources/wot-td"
+)
+
+reply_ids = []
+
+for client in [spectrometer1_proxy, spectrometer2_proxy]:
+    reply_id = client.write_property(
+        "background_correction", "AUTO", noblock=True
+    )
+    reply_ids.append(reply_id)
+
+# no return value expected, exceptions will be raised on read_reply and will not be None
+assert all(client.read_reply(reply_id) is None for reply_id in reply_ids)
+reply_ids = []
+
+for client in [spectrometer1_proxy, spectrometer2_proxy]:
+    reply_id = client.invoke_action(
+        "start_acquisition",
+        trigger_mode=2,
+        integration_time=1000,
+        noblock=True,
+    )
+    reply_ids.append(reply_id)
+
+# no return value expected, exceptions will be raised on read_reply and will not be None
+assert all(client.read_reply(reply_id) is None for reply_id in reply_ids)
 ```
 
 When using `read_reply()`, `noblock` calls raise an exception on the client if the server raised its own exception or fetch the return value.
@@ -136,10 +241,14 @@ When using `read_reply()`, `noblock` calls raise an exception on the client if t
 <!-- We supported this before, but not now, TODO re-enable -->
 <!-- Timeout exceptions are raised when there is no reply within timeout specified.
 
-.. literalinclude:: code/object_proxy/sync.py
-    :language: python
-    :linenos:
-    :lines: 95-98 -->
+```py title="Timeout on read_reply" linenums="1"
+reply_id3 = spectrometer1_proxy.invoke_action("disconnect")
+reply_id4 = spectrometer2_proxy.invoke_action("disconnect")
+# say disconnecting take 1 second per spectrometer
+spectrometer1_proxy.read_reply(reply_id3, timeout=0.05)  # 50 milliseconds
+# can raise TimeoutError
+```
+-->
 
 !!! Note
 
@@ -151,7 +260,36 @@ All operations on the `ObjectProxy` can also be invoked in an asynchronous manne
 Simply prefix `async_` to the method name, like `async_read_property`, `async_write_property`, `async_invoke_action` etc.:
 
 ```py title="asyncio" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/async.py:15:44"
+import asyncio
+
+spectrometer1 = ObjectProxy.zmq(
+    server_id="spectrometer", thing_id="spectrometer1", access_point="IPC"
+)
+spectrometer2 = ObjectProxy.http(
+    url="http://localhost:8000/spectrometer2/resources/wot-td"
+)
+
+
+async def setup_spectrometer(spectrometer: ObjectProxy, serial_number: str):
+    # write a property
+    await spectrometer.async_write_property("serial_number", serial_number)
+    # invoke action
+    await spectrometer.async_invoke_action(
+        "connect", trigger_mode=2, integration_time=1000
+    )
+    # write multiple properties
+    await spectrometer.async_write_multiple_properties(
+        background_correction="AUTO", nonlinearity_correction=False
+    )
+    await spectrometer.async_invoke_action("start_acquisition")
+
+
+asyncio.run(
+    asyncio.gather(
+        setup_spectrometer(spectrometer1, "USB2+H15897"),
+        setup_spectrometer(spectrometer2, "USB2+H15898"),
+    )
+)
 ```
 
 There is no support for dot operator based access for asyncio. One may also note that `async` operations
@@ -218,7 +356,11 @@ Once again, to customize callback scheduling, see [events section](./events.md#s
 Normally, there cannot be user defined attributes on the `ObjectProxy` as the attributes on the client must mimic the available properties, actions and events on the server. An accidental setting of an unknown property must raise an `AttributeError`, when not found on the server, instead of silently setting said property on the client itself:
 
 ```py title="foreign attributes raise AttributeError" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/customizations.py:3:7"
+spectrometer = ClientFactory.zmq(
+    server_id="test-server", thing_id="my-thing", access_point="IPC"
+)
+spectrometer.serial_num = 5  # raises AttributeError
+# when server does not have property serial_num
 ```
 
 The requirement for this behaviour is due to Python's duck typing. If one intends to set a property named `foo`, and instead types it as `fooo` (misspelt), it is better to raise an error instead of silently setting a new attribute `fooo` on the client.
@@ -226,7 +368,14 @@ The requirement for this behaviour is due to Python's duck typing. If one intend
 One can overcome this by setting `allow_foreign_attributes` to `True`:
 
 ```py title="foreign attributes allowed" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/customizations.py:9:16"
+spectrometer_proxy = ClientFactory.zmq(
+    server_id="test-server",
+    thing_id="my-thing",
+    access_point="IPC",
+    allow_foreign_attributes=True,
+)
+spectrometer_proxy.serial_num = 5  # OK!!
+# even when the server does not have property serial_num
 ```
 
 ##### controlling timeouts for non-responsive server
@@ -239,7 +388,14 @@ For invoking any operation (say property read/write & action call), two types of
 When the `invokation_timeout` expires, the operation is guaranteed to be never executed. When the `execution_timeout` expires, the operation is scheduled but returns without the expected response. In both cases, a `TimeoutError` is raised on the client specifying the timeout type. If an operation is scheduled but not completed within the `execution_timeout`, the server may still complete the operation but client does not know about it.
 
 ```py title="timeout specification" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/customizations.py:29:36"
+# wait only for 10 seconds for server to respond per call
+spectrometer_proxy = ClientFactory.zmq(
+    server_id="test-server",
+    thing_id="my-thing",
+    access_point="IPC",
+    invokation_timeout=10,
+    execution_timeout=10,
+)
 ```
 
 > Currently only a global customization of these values is supported. In future, one may be able to specify timeouts per operation.
@@ -251,7 +407,8 @@ This is an artifact of ZMQ (which also does its own handshake). `handshake_timeo
 in case the server takes a while to boot.
 
 ```py title="timeout" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/customizations.py:10:11"
+    server_id="test-server",
+    thing_id="my-thing",
 ```
 
 Default value is 1 minute. A `ConnectionError` is raised if the server cannot be contacted.
@@ -260,7 +417,12 @@ One can also delay contacting the server by setting `load_thing` to False. But o
 before loading the server resources:
 
 ```py title="timeout" linenums="1"
---8<-- "docs/beginners-guide/code/object_proxy/customizations.py:12:17"
+    access_point="IPC",
+    allow_foreign_attributes=True,
+)
+spectrometer_proxy.serial_num = 5  # OK!!
+# even when the server does not have property serial_num
+
 ```
 
 If one is completely sure that server is online, one may drop the manual handshake.  -->
