@@ -467,3 +467,13 @@ body[data-md-color-scheme="default"] .md-main .md-typeset a {
         color: var(--md-default-fg-color);
     }
 }
+
+/* 
+ * Titled code blocks with line numbers: the title row owns the top corners,
+ * so the line numbers and code below it start square. 
+ */
+.md-typeset .highlighttable:has(th.filename) .linenos,
+.md-typeset .highlighttable:has(th.filename) .code > div > pre > code {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+}
