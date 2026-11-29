@@ -61,32 +61,65 @@
       ? savedTheme
       : themeOptions.value;
 
-    function mountThemePicker() {
-      const appearance = document.querySelector('.md-header [data-md-component="palette"]');
-      if (!appearance || document.getElementById('docs-theme-picker')) return;
+    function applyTheme(value) {
+      root.dataset.docsTheme = value;
+      try {
+        localStorage.setItem(storageKey, value);
+      } catch {
+        // The current page still uses the selected theme.
+      }
 
-      const picker = template.content.cloneNode(true);
-      const select = picker.querySelector('select');
-      select.value = root.dataset.docsTheme;
-      select.addEventListener('change', () => {
-        root.dataset.docsTheme = select.value;
-        try {
-          localStorage.setItem(storageKey, select.value);
-        } catch {
-          // The current page still uses the selected theme.
-        }
-
-        const themeColor = document.querySelector('meta[name="theme-color"]');
-        if (themeColor) {
-          themeColor.content = getComputedStyle(appearance.closest('.md-header')).backgroundColor;
-        }
+      // Keep the header and drawer pickers in sync.
+      document.querySelectorAll('.docs-theme-picker select').forEach(select => {
+        select.value = value;
       });
-      appearance.before(picker);
+
+      const header = document.querySelector('.md-header');
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (header && themeColor) {
+        themeColor.content = getComputedStyle(header).backgroundColor;
+      }
+    }
+
+    function createPicker(id) {
+      const picker = template.content.firstElementChild.cloneNode(true);
+      const select = picker.querySelector('select');
+      select.id = id;
+      select.value = root.dataset.docsTheme;
+      select.addEventListener('change', () => applyTheme(select.value));
+      return picker;
+    }
+
+    // Each location is checked separately, as instant navigation may re-render either one.
+    function mountThemePickers() {
+      const appearance = document.querySelector('.md-header [data-md-component="palette"]');
+      if (appearance && !document.getElementById('docs-theme-picker')) {
+        appearance.before(createPicker('docs-theme-picker'));
+      }
+
+      // On small screens the picker lives in the navigation drawer instead (see themes.css).
+      const drawer = document.querySelector('.md-nav--primary');
+      if (drawer && !document.getElementById('docs-theme-picker-drawer')) {
+        const row = document.createElement('div');
+        row.className = 'docs-theme-picker-drawer';
+        const label = document.createElement('label');
+        label.htmlFor = 'docs-theme-picker-drawer';
+        label.textContent = 'Theme';
+        row.append(label, createPicker('docs-theme-picker-drawer'));
+
+        const anchor = drawer.querySelector(':scope > .md-nav__source')
+          || drawer.querySelector(':scope > .md-nav__title');
+        if (anchor) {
+          anchor.after(row);
+        } else {
+          drawer.prepend(row);
+        }
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      mountThemePicker();
-      window.document$?.subscribe(mountThemePicker);
+      mountThemePickers();
+      window.document$?.subscribe(mountThemePickers);
     }, { once: true });
   })();
 </script>

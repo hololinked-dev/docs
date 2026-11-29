@@ -418,3 +418,52 @@ body[data-md-color-scheme="default"] .md-main .md-typeset a {
         --docs-theme-picker-touch-size: 2.2rem;
     }
 }
+
+/* On small screens the theme picker moves from the header into the navigation drawer. */
+.docs-theme-picker-drawer {
+    display: none;
+}
+
+@media screen and (max-width: 44.984375em) {
+    .md-header .docs-theme-picker {
+        display: none;
+    }
+
+    .docs-theme-picker-drawer {
+        align-items: center;
+        border-block-end: .05rem solid var(--docs-border);
+        display: flex;
+        gap: .6rem;
+        justify-content: space-between;
+        padding: .6rem .8rem;
+    }
+
+    .docs-theme-picker-drawer label {
+        font-weight: 700;
+    }
+
+    .docs-theme-picker-drawer label {
+        flex: none;
+    }
+
+    /* The drawer is only ~12rem wide: take the space left next to the label, never more. */
+    .docs-theme-picker-drawer .docs-theme-picker {
+        flex: 1 1 auto;
+        min-inline-size: 0;
+    }
+
+    .docs-theme-picker-drawer .docs-theme-picker select {
+        background-color: var(--docs-inset);
+        color: var(--md-default-fg-color);
+        inline-size: 100%;
+        min-inline-size: 0;
+    }
+
+    .docs-theme-picker-drawer .docs-theme-picker select:is(:hover, :open) {
+        background-color: var(--docs-hover);
+    }
+
+    .docs-theme-picker-drawer .docs-theme-picker::after {
+        color: var(--md-default-fg-color);
+    }
+}
