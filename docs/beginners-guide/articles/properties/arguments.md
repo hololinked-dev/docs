@@ -10,31 +10,78 @@
   This is useful to set the property once at `__init__()` while keeping it constant after that.
 
 ```py title="allow None, constant and readonly" linenums="1" hl_lines="11 19 27 28 36"
---8<-- "docs/beginners-guide/code/properties/common_args_1.py:1:39"
+from hololinked.core import Thing
+from hololinked.core.properties import String, Number, TypedList
+
+
+class OceanOpticsSpectrometer(Thing):
+    """Spectrometer example object"""
+
+    serial_number = String(
+        default="USB2+H15897",
+        allow_None=False,
+        readonly=True,
+        doc="serial number of the spectrometer (string)",
+        label="serial number",
+    )  # type: str
+
+    integration_time = Number(
+        default=1000,
+        bounds=(0.001, None),
+        allow_None=False,
+        crop_to_bounds=True,
+        label="Integration Time (ms)",
+        doc="integration time of measurement in milliseconds",
+    )
+
+    model = String(
+        default=None,
+        allow_None=True,
+        constant=True,
+        label="device model",
+        doc="model of the connected spectrometer",
+    )
+
+    custom_background_intensity = TypedList(
+        item_type=(float, int),
+        default=None,
+        allow_None=True,
+        label="Custom Background Intensity",
+        doc="user provided background substraction intensity",
+    )
 ```
 
 === "`allow_None=True`"
 
     ```py title="allow None, constant and readonly" linenums="1"
-    --8<-- "docs/beginners-guide/code/properties/common_args_1.py:46:49"
+    # allow_None
+    spectrometer.custom_background_intensity = None  # OK
+    spectrometer.custom_background_intensity = []  # OK
+    spectrometer.custom_background_intensity = None  # OK
     ```
 
 === "`allow_None=False`"
 
     ```py title="allow None, constant and readonly" linenums="1"
-    --8<-- "docs/beginners-guide/code/properties/common_args_1.py:51:53"
+    # allow_None = False
+    spectrometer.integration_time = None  # NOT OK, raises TypeError
+    spectrometer.integration_time = 2000  # OK
     ```
 
 === "`readonly=True`"
 
     ```py title="allow None, constant and readonly" linenums="1"
-    --8<-- "docs/beginners-guide/code/properties/common_args_1.py:55:56"
+    # readonly = True
+    spectrometer.serial_number = "USB2+H15897"  # NOT OK - raises ValueError
     ```
 
 === "`constant=True`"
 
     ```py title="allow None, constant and readonly" linenums="1"
-    --8<-- "docs/beginners-guide/code/properties/common_args_1.py:58:61"
+    # constant = True, mandatorily needs allow_None = True
+    spectrometer.model = None  # OK - constant accepts None when initially None
+    spectrometer.model = "USB2000+"  # OK - can be set once
+    spectrometer.model = None  # NOT OK - raises ValueError
     ```
 
 ### `doc` and `label`
@@ -43,7 +90,16 @@
 in a GUI with a readable name (for example).
 
 ```py title="allow None, constant and readonly" linenums="1" hl_lines="8-9"
---8<-- "docs/beginners-guide/code/properties/common_args_1.py:5:14"
+class OceanOpticsSpectrometer(Thing):
+    """Spectrometer example object"""
+
+    serial_number = String(
+        default="USB2+H15897",
+        allow_None=False,
+        readonly=True,
+        doc="serial number of the spectrometer (string)",
+        label="serial number",
+    )  # type: str
 ```
 
 ### `default`, `fget`, `fset` & `fdel`
@@ -58,17 +114,72 @@ When a value assignment was never called on the property, `default` is returned 
 === "with decorator"
 
     ```py linenums="1" hl_lines="11 18"
-    --8<-- "docs/beginners-guide/code/properties/common_args_2.py:24:43"
-    --8<-- "docs/beginners-guide/code/properties/common_args_2.py:53:63"
-    --8<-- "docs/beginners-guide/code/properties/common_args_2.py:144:149"
+    class IDSCamera(Thing):
+        """Camera example object"""
+
+        frame_rate = Number(
+            default=1,
+            bounds=(0, 40),
+            doc="frame rate of the camera",
+            crop_to_bounds=True,
+        )
+
+        @frame_rate.setter
+        def set_frame_rate(self, value):
+            setFPS = ueye.double()
+            ret = ueye.is_SetFrameRate(self.device, value, setFPS)
+            if ret != ueye.IS_SUCCESS:
+                raise Exception("could not set frame rate")
+
+        @frame_rate.getter
+        def get_frame_rate(self) -> float:
+            getFPS = ueye.double()
+            doc="frame rate of the camera",
+            fget=get_frame_rate,
+            fset=set_frame_rate,
+        )
+
+        id = Integer(
+            default=1,  # not ignored
+            allow_None=True,
+            bounds=(1, 255),
+            doc="Camera ID shown in IDS Camera Manager (not dev. ID)",
+        )
+
+    if __name__ == "__main__":
+        cam = IDSCamera(id="camera")
+        print(cam.id)  # prints 1
+        print(cam.frame_rate)  # does not print default,
+        # but the actual value in device after invoking the getter
     ```
 
 === "with fget-fset-fdel arguments"
 
     ```py linenums="1" hl_lines="22-23"
-    --8<-- "docs/beginners-guide/code/properties/common_args_2.py:24:26"
-    --8<-- "docs/beginners-guide/code/properties/common_args_2.py:35:40"
-    --8<-- "docs/beginners-guide/code/properties/common_args_2.py:42:56"
+    class IDSCamera(Thing):
+        """Camera example object"""
+
+        def set_frame_rate(self, value):
+            setFPS = ueye.double()
+            ret = ueye.is_SetFrameRate(self.device, value, setFPS)
+            if ret != ueye.IS_SUCCESS:
+                raise Exception("could not set frame rate")
+
+        def get_frame_rate(self) -> float:
+            getFPS = ueye.double()
+            ret = ueye.is_SetFrameRate(self.device, ueye.IS_GET_FRAMERATE, getFPS)
+            if ret != ueye.IS_SUCCESS:
+                raise Exception("could not get frame rate")
+            return getFPS.value
+
+        frame_rate = Number(
+            default=1,  # ignored
+            bounds=(0, 40),
+            crop_to_bounds=True,
+            doc="frame rate of the camera",
+            fget=get_frame_rate,
+            fset=set_frame_rate,
+        )
     ```
 
 If default is desirable, one has to return it manually in the getter method by accessing the property [descriptor object directly](../#__codelineno-2-15).
@@ -81,11 +192,41 @@ Custom getter-setter-deleter methods are not compatible with this option current
 which in turn has precedence over `default`.
 
 ```py title="class member" linenums="1" hl_lines="26"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:7:22"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:24:26"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:67:77"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:145:146"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:150:152"
+class ErrorCodes(IntEnum):
+    IS_NO_SUCCESS = -1
+    IS_SUCCESS = 0
+    IS_INVALID_CAMERA_HANDLE = 1
+    IS_CANT_OPEN_DEVICE = 3
+    IS_CANT_CLOSE_DEVICE = 4
+
+    @classmethod
+    def json(cls):
+        # code to code name - opposite of enum definition
+        return {
+            value.value: name
+            for name, value in vars(cls).items()
+            if isinstance(value, cls)
+        }
+
+class IDSCamera(Thing):
+    """Camera example object"""
+
+    def error_codes_misplaced_getter(self):
+        return {"info": "this getter is never called"}
+
+    error_codes = Property(
+        readonly=True,
+        default=ErrorCodes.json(),
+        class_member=True,
+        doc="error codes raised by IDS library",
+        fget=error_codes_misplaced_getter,  # ignored
+    )
+
+if __name__ == "__main__":
+    cam = IDSCamera(id="camera")
+    print("errorcodes class level", IDSCamera.error_codes)  # prints error codes
+    print("errorcodes instance level", cam.error_codes)  # prints error codes
+    print(IDSCamera.error_codes == cam.error_codes)  # prints True
 ```
 
 `class_member` can still be used with a default value if there is no custom fget-fset-fdel.
@@ -118,8 +259,39 @@ When `state` is specified, the property is writeable only when the `Thing`'s `St
 in the list of allowed states):
 
 ```py title="state machine state" linenums="1" hl_lines="28"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:24:26"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:80:109"
+class IDSCamera(Thing):
+    """Camera example object"""
+
+    def get_pixelclock(self) -> int:
+        cint_in = ueye.uint()
+        ret = ueye.is_PixelClock(
+            self.handle,
+            ueye.IS_PIXELCLOCK_CMD_GET,
+            cint_in,
+            ueye.sizeof(cint_in),
+        )
+        assert return_code_OK(self.handle, ret)
+        return cint_in.value
+
+    def set_pixelclock(self, value: int) -> None:
+        cint_in = ueye.uint(value)
+        ret = ueye.is_PixelClock(
+            self.handle,
+            ueye.IS_PIXELCLOCK_CMD_SET,
+            cint_in,
+            ueye.sizeof(cint_in),
+        )
+        assert return_code_OK(self.handle, ret)
+
+    pixel_clock = Integer(
+        doc="Pixel clock in MHz",
+        bounds=(0, None),
+        state=["ON"],
+        metadata=dict(unit="MHz"),
+        inclusive_bounds=(False, True),
+        fget=get_pixelclock,
+        fset=set_pixelclock,
+    )  # type: int
 ```
 
 This is also currently applicable only when write operations are called by clients. Local write operations are always executed irrespective of the state machine state. A read operation is always executed even from the clients irrespective of the state.
@@ -130,10 +302,46 @@ Observable properties push change events when the property is set or read. This 
 property for changes without polling from the client. The payload of the change event is the new value of the property.
 
 ```py title="observable" linenums="1" hl_lines="29"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:24:26"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:113:142"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:144:146"
---8<-- "docs/beginners-guide/code/properties/common_args_2.py:153:156"
+class IDSCamera(Thing):
+    """Camera example object"""
+
+    def set_exposure(self, value: float) -> None:
+        cdbl_in = ueye.double(value)
+        ret = ueye.is_Exposure(
+            self.handle,
+            ueye.IS_EXPOSURE_CMD_SET_EXPOSURE,
+            cdbl_in,
+            ueye.sizeof(cdbl_in),
+        )
+        assert return_code_OK(self.handle, ret)
+
+    def get_exposure(self) -> float:
+        cdbl_out = ueye.double()
+        ret = ueye.is_Exposure(
+            self.handle,
+            ueye.IS_EXPOSURE_CMD_GET_EXPOSURE,
+            cdbl_out,
+            ueye.sizeof(cdbl_out),
+        )
+        assert return_code_OK(self.handle, ret)
+        return cdbl_out.value
+
+    exposure_time = Number(
+        bounds=(0, None),
+        inclusive_bounds=(False, True),
+        doc="Exposure time for image in milliseconds",
+        observable=True,
+        metadata=dict(unit="ms"),
+        fget=get_exposure,
+        fset=set_exposure,
+    )  # type: float
+
+if __name__ == "__main__":
+    cam = IDSCamera(id="camera")
+
+    for i in range(10):
+        cam.exposure_time = i * 10.0  # pushes change event to a client
+        cam.capture_image()  # captures an image with current exposure time
 ```
 
 ## `metadata`

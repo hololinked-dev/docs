@@ -5,10 +5,34 @@
 Only methods decorated with `action()` are exposed to clients.
 
 ```py title="Actions" linenums="1" hl_lines="5 10 15 16 21 25"
---8<-- "docs/beginners-guide/code/thing_example_2.py:195:198"
---8<-- "docs/beginners-guide/code/thing_example_2.py:448:462"
---8<-- "docs/beginners-guide/code/thing_example_2.py:682:685"
---8<-- "docs/beginners-guide/code/thing_example_2.py:563:567"
+class GentecOpticalEnergyMeter(Thing):
+    """
+    Gentec EO optical energy meters with serial interface
+    """
+    @action()
+    def set_current_value_as_zero_offset(self):
+        """Set current value as offset for further measurements"""
+        self.serial_comm_handle.execute_instruction("*SOU")
+
+    @action()
+    def clear_zero_offset(self):
+        """Clear any offset for measurements, i.e. set offset to 0"""
+        self.serial_comm_handle.execute_instruction("*COU")
+
+    @action()
+    @classmethod
+    def ping(cls):
+        """class method example as action - ping server"""
+        return datetime.datetime.now().strftime("%H:%M:%S")
+
+    # not an action, just a plain method
+    def loop(self):
+        """runs the measurement/monitoring loop"""
+
+    # not an action, just a plain class method
+    @classmethod
+    def format_number_as_instruction_string(cls, value: str) -> str:
+        """
 ```
 
 ## Payload Validation
@@ -23,8 +47,26 @@ If arguments are loosely typed, the action will be invoked with the given payloa
         Specify the expected type of the argument (with or without a name):
 
         ```py title="Input Schema" linenums="1" hl_lines="8"
-        --8<-- "docs/beginners-guide/code/thing_example_2.py:195:198"
-        --8<-- "docs/beginners-guide/code/thing_example_2.py:216:231"
+        class GentecOpticalEnergyMeter(Thing):
+            """
+            Gentec EO optical energy meters with serial interface
+            """
+
+            # action with input schema
+            @action(
+                input_schema={
+                    "type": "string",
+                    "enum": ["QE25LP-S-MB", "QE12LP-S-MB-QED-D0"],
+                }
+            )
+            def set_sensor_model(self, value: str):
+                """
+                Set the attached sensor to the meter under control.
+                Sensor should be defined as a class and added to the AllowedSensors dict.
+                """
+                sensor = allowed_sensors[value](id="sensor")
+                sensor.configure_meter(self)
+                self._attached_sensor = sensor
         ```
 
         ???+ note "JSON schema seen in Thing Description"
@@ -50,10 +92,51 @@ If arguments are loosely typed, the action will be invoked with the given payloa
         Names not found in the `properties` field can be subsumed under the Python unpacking operator `**kwargs` if necessary (don't set `additionalProperties` to `False` in that case).
 
         ```py title="Input Schema with Multiple Arguments" linenums="1" hl_lines="32"
-        --8<-- "docs/beginners-guide/code/thing_example_3.py:57:85"
-        --8<-- "docs/beginners-guide/code/thing_example_3.py:87:87"
-        --8<-- "docs/beginners-guide/code/thing_example_3.py:215:228"
-        --8<-- "docs/beginners-guide/code/thing_example_3.py:249:249"
+        set_channel_schema = {
+            "type": "object",
+            "properties": {
+                "channel": {"type": "string", "enum": ["A", "B", "C", "D"]},
+                "enabled": {"type": "boolean"},
+                "voltage_range": {
+                    "type": "string",
+                    "enum": [
+                        "10mV",
+                        "20mV",
+                        "50mV",
+                        "100mV",
+                        "200mV",
+                        "500mV",
+                        "1V",
+                        "2V",
+                        "5V",
+                        "10V",
+                        "20V",
+                        "50V",
+                        "MAX_RANGES",
+                    ],
+                },
+                "offset": {"type": "number"},
+                "coupling": {"type": "string", "enum": ["AC", "DC"]},
+                "bw_limiter": {"type": "string", "enum": ["full", "20MHz"]},
+            },
+        }
+
+        class Picoscope6000(Picoscope):
+
+            @action(input_schema=set_channel_schema)
+            def set_channel(
+                self,
+                channel: str,
+                enabled: bool = True,
+                v_range: str = "2V",
+                offset: float = 0,
+                coupling: str = "DC_1M",
+                bw_limiter: str = "full",
+            ) -> None:
+                """
+                Set the parameter for a channel.
+                https://www.picotech.com/download/manuals/picoscope-6000-series-a-api-programmers-guide.pdf
+                """
         ```
 
         ???+ note "JSON schema seen in Thing Description"
@@ -101,9 +184,49 @@ If arguments are loosely typed, the action will be invoked with the given payloa
         Specify the return type under the `output_schema` field:
 
         ```py title="With Return Type" linenums="1" hl_lines="38 39"
-        --8<-- "docs/beginners-guide/code/thing_example_3.py:22:55"
-        --8<-- "docs/beginners-guide/code/thing_example_3.py:87:87"
-        --8<-- "docs/beginners-guide/code/thing_example_3.py:361:368"
+        analog_offset_input_schema = {
+            "type": "object",
+            "properties": {
+                "voltage_range": {
+                    "type": "string",
+                    "enum": [
+                        "10mV",
+                        "20mV",
+                        "50mV",
+                        "100mV",
+                        "200mV",
+                        "500mV",
+                        "1V",
+                        "2V",
+                        "5V",
+                        "10V",
+                        "20V",
+                        "50V",
+                        "MAX_RANGES",
+                    ],
+                },
+                "coupling": {"type": "string", "enum": ["AC", "DC"]},
+            },
+        }
+
+        analog_offset_output_schema = {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+                "type": "number",
+            },
+        }
+
+        class Picoscope6000(Picoscope):
+
+            @action(
+                input_schema=analog_offset_input_schema,
+                output_schema=analog_offset_output_schema,
+            )
+            def get_analogue_offset(
+                self, voltage_range: str, coupling: str
+            ) -> typing.Tuple[float, float]:
         ```
 
         ???+ note "JSON schema seen in Thing Description"
@@ -364,21 +487,85 @@ If arguments are loosely typed, the action will be invoked with the given payloa
 <!-- To enable this, set global attribute`allow_relaxed_schema_actions=True`. This setting is used especially when a schema is useful for validation of arguments but not available - not for methods with no arguments.
 
 ```py title="Relaxed or Unavailable Schema for Actions" linenums="1"
---8<-- "docs/beginners-guide/code/thing_example_2.py:168:172"
---8<-- "docs/beginners-guide/code/thing_example_2.py:558:559"
+    timestamp: str
+    energy: float
+
+    def json(self):
+        return {"timestamp": self.timestamp, "energy": self.energy}
+        allow_None=False,
+        doc="maximum length of data string to be sent to the device",
 ``` -->
 
 It is always possible to perform custom validation of the arguments after invoking the action:
 
 ```py title="Custom Validation" linenums="1"
---8<-- "docs/beginners-guide/code/actions/parameterized_function.py:3:3"
---8<-- "docs/beginners-guide/code/actions/parameterized_function.py:9:27"
+from hololinked.param import ParameterizedFunction
+class OceanOpticsSpectrometer(Thing):
+    """
+    Test object for testing the server
+    """
+
+    def __init__(self, instance_name, **kwargs):
+        super().__init__(instance_name=instance_name, **kwargs)
+        self.last_intensity = numpy.array([0 for i in range(1024)])
+
+    last_intensity = ClassSelector(
+        default=None,
+        allow_None=True,
+        class_=numpy.ndarray,
+        doc="last measurement intensity (in arbitrary units)",
+    )
+
+    @action()
+    def subtract_custom_background(self, custom_background):
+        if not isinstance(custom_background, numpy.ndarray):
 ```
 
 <!-- The last and least preferred possibility is to use `ParameterizedFunction`:
 
 ```py title="Parameterized Function" linenums="1"
---8<-- "docs/beginners-guide/code/actions/parameterized_function.py:52:"
+
+
+if __name__ == "__main__":
+    multiprocessing.Process(target=server).start()
+    client()
+
+
+class OceanOpticsSpectrometer(Thing):
+    """
+    Test object for testing the server
+    """
+
+    def __init__(self, instance_name, **kwargs):
+        super().__init__(instance_name=instance_name, **kwargs)
+        self.last_intensity = numpy.array([0 for i in range(1024)])
+
+    last_intensity = ClassSelector(
+        default=None,
+        allow_None=True,
+        class_=numpy.ndarray,
+        doc="last measurement intensity (in arbitrary units)",
+    )
+
+    @action()
+    class subtract_custom_background(ParameterizedFunction):
+        """Test function with return value"""
+
+        custom_background = ClassSelector(
+            default=None,
+            allow_None=True,
+            class_=numpy.ndarray,
+            doc="""background intensity to subtract 
+                                    from the last measurement intensity
+                                    (in arbitrary units)""",
+        )
+
+        def __call__(
+            self,
+            instance: "OceanOpticsSpectrometer",
+            custom_background: numpy.ndarray,
+        ) -> numpy.ndarray:
+            return instance.last_intensity - custom_background
 ```
 
 `ParameterizedFunction`(s) are classes that implement the `__call__` method and whose arguments are type defined using the same objects as properties. However, this type definition using a `Property` object does not make these properties of the `Thing`. The implementation follows the convention used by `param` where the
@@ -392,13 +579,25 @@ client side, there is no difference between invoking a normal action and an acti
 === "server"
 
     ```py title="Custom Validation" linenums="1"
-    --8<-- "docs/beginners-guide/code/actions/parameterized_function.py:38:44"
+                [1 for i in range(len(client.last_intensity))]
+            )
+        )
+        print("reply", type(ret), ret)
+        # prints - reply <class 'numpy.ndarray'> [-1 -1 -1 ... -1 -1 -1]
+
+
     ```
 
 === "client"
 
     ```py title="Custom Validation" linenums="1"
-    --8<-- "docs/beginners-guide/code/actions/parameterized_function.py:30:36"
+
+
+    def client():
+        client = ObjectProxy(
+            instance_name="spectrometer", protocol="IPC", serializer="pickle"
+        )
+        ret = client.subtract_custom_background(
     ``` -->
 
 ## Threaded & Async Actions
