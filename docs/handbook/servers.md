@@ -1,5 +1,9 @@
 # Expose Python Classes
 
+There are two ways to expose your hardware: write the [code first](#code-first), by subclassing `Thing` in Python, or define an [API first](#api-first) that your hardware will adhere to. Both approaches are described below.
+
+## Code First
+
 ### Subclass from Thing
 
 Normally, the hardware is interfaced with a computer through Ethernet, USB, an embedded module etc., and one would write a class to encapsulate its properties and commands. Exposing this class to the network or other processes provides access to the hardware for multiple use cases in a client-server model. Such remotely visible Python objects are to be made by subclassing from `Thing`:
@@ -232,3 +236,173 @@ class OceanOpticsSpectrometer(Thing):
             self._acquisition_thread = threading.Thread(target=self.capture)
             self._acquisition_thread.start()
 ```
+
+## API First
+
+### Define Thing Model 
+
+In an API-first approach, you first define a "Thing Model", written in either JSON or YAML, which is then bound to an implementation in code. A Thing Model describes the capabilities of a device without any protocol-specific information, since similar hardware capabilities may be exposed over any protocol, and protocols do not define how hardware behaves. It is similar to a class in OOP, except that only the contract and data models are defined.
+
+A Thing Model for a DC power supply could look like the following, in YAML (which must be JSON compatible) or JSON:
+
+=== "YAML"
+
+    ```yaml title="Thing Model" linenums="1"
+    "@context": https://www.w3.org/2022/wot/td/v1.1
+    "@type": tm:ThingModel
+    title: DCPowerSupply
+    properties:
+        voltage:
+            description: Get or set the voltage of the power supply.
+            type: number
+            unit: V
+            minimum: 0
+            maximum: 30
+            readOnly: false
+    actions:
+        toggle_power:
+            description: Turn the power supply on or off.
+            input:
+                type: object
+                properties:
+                    state:
+                        type: boolean
+                required: [state]
+    ```
+
+=== "JSON"
+
+    ```json title="Thing Model" linenums="1"
+    {
+        "@context": "https://www.w3.org/2022/wot/td/v1.1",
+        "@type": "tm:ThingModel",
+        "title": "DCPowerSupply",
+        "properties": {
+            "voltage": {
+                "description": "Get or set the voltage of the power supply.",
+                "type": "number",
+                "unit": "V",
+                "minimum": 0,
+                "maximum": 30,
+                "readOnly": false
+            }
+        },
+        "actions": {
+            "toggle_power": {
+                "description": "Turn the power supply on or off.",
+                "input": {
+                    "type": "object",
+                    "properties": {
+                        "state": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": ["state"]
+                }
+            }
+        }
+    }
+    ```
+
+As mentioned in the [introduction to this website](../index.md#high-level-overview), the capabilities of a device or a `Thing` can be divided into properties, actions and events. Each interaction in the Thing Model describes its data with JSON Schema terms:
+
+| Interaction | Data fields | Example | W3C reference |
+|---|---|---|---|
+| Property | JSON Schema terms (`type`, `minimum`, `unit`, …) go directly on the property | `voltage: {type: number, minimum: 0, maximum: 30}` | [PropertyAffordance](https://www.w3.org/TR/wot-thing-description11/#propertyaffordance) |
+| Action | `input` (arguments) and `output` (return value), each a JSON schema | `toggle_power: {input: {type: object, properties: {state: {type: boolean}}}}` | [ActionAffordance](https://www.w3.org/TR/wot-thing-description11/#actionaffordance) |
+| Event | `data`: the JSON schema of what is pushed to subscribers | `overcurrent: {data: {type: number, unit: A}}` | [EventAffordance](https://www.w3.org/TR/wot-thing-description11/#eventaffordance) |
+
+### Implementation in Code
+
+You still need an implementation in code to bind to the YAML/JSON description. A simple object interface is enough:
+
+```python title="Implementation" linenums="1"
+class DCPowerSupply:
+
+    def __init__(self, address: str):
+        self.address = address
+        # placeholder for connecting to the device at this address
+
+    @property
+    def voltage(self) -> float:
+        """Get or set the voltage of the power supply."""
+        # placeholder for actual device interaction
+
+    @voltage.setter
+    def voltage(self, value: float):
+        # placeholder for actual device interaction
+        ...
+
+    def toggle_power(self, state: bool) -> None:
+        """Turn the power supply on or off."""
+        # add logic here to turn the power supply on or off
+```
+
+Write your properties as attributes of the class and your actions as methods. Use python builtin `property` to define the attributes.
+
+> Events are supported, but their API is not yet mature, so they are not discussed here.
+
+Give your properties, actions and events the same names as in the Thing Model, or specify a name mapping. You do not need to validate property types or action arguments yourself, as this is enforced at runtime.
+
+### Bind Thing Model to Implementation
+
+Expose your `Thing` by binding the model to an instance of your class, and serve it over the protocol of your choice:
+
+```python title="produce" linenums="1"
+from hololinked.metadata.td import ThingModel
+from dc_power_supply import DCPowerSupply
+
+thing_model = ThingModel.from_file("dcpowersupply.yaml")  # needs pip install pyyaml
+# thing_model = ThingModel.from_file("dcpowersupply.json") # if you have JSON
+
+dc_power_supply = thing_model.produce(impl=DCPowerSupply(address="COM10"), id="dc-power-supply")
+
+dc_power_supply.run_with_http_server()
+# OR
+# dc_power_supply.run_with_zmq_server()
+
+# OR
+# multiple protocols
+from hololinked.server import run, HTTPServer, ZMQServer
+
+http_server = HTTPServer()
+zmq_server = ZMQServer()
+http_server.add(dc_power_supply)
+zmq_server.add(dc_power_supply)
+
+run(servers=[http_server, zmq_server])
+```
+
+### Override Property and Action Implementations
+
+To use your own definition of a property or action, specify its implementation class when "producing" your `Thing` instance:
+
+```python title="produce" linenums="1"
+from hololinked.metadata.td import ThingModel
+from dc_power_supply import DCPowerSupply, KeithleyFunction, KeithleyProperty
+
+thing_model = ThingModel.from_file("dcpowersupply.yaml")  # needs pip install pyyaml
+# thing_model = ThingModel.from_file("dcpowersupply.json") # if you have JSON
+
+dc_power_supply = thing_model.produce(
+    impl=DCPowerSupply(address="COM10"), 
+    id="dc-power-supply", 
+    property_impl=KeithleyProperty, 
+    action_impl=KeithleyFunction
+)
+```
+
+Normally, if your properties and actions are available through
+
+- `getattr` and `setattr` for properties
+- `getattr` returning bound methods for actions
+
+**you do not have to set `property_impl` or `action_impl`.** This is true for:
+
+- descriptors, which are invoked automatically by Python's attribute lookup
+- a custom `__getattr__` or `__setattr__` on your object, through which properties and actions behave as expected with the dot operator
+- properties that define `get()`, `set()` and/or `delete()`, and actions that define `__call__()`
+
+In all other cases, you need to supply a `property_impl` or `action_impl`.
+
+> Events are not discussed here, for the same reason as above.
