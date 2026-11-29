@@ -236,6 +236,7 @@ theme:
     - content.code.copy
     - content.code.select
     - content.code.annotate
+    - content.tabs.link
     # headers
     - announce.dismiss
     # footer
@@ -323,12 +324,6 @@ extra:
     - icon: fontawesome/brands/python
       link: https://pypi.org/project/hololinked/
       name: pypi
-    # - icon: fontawesome/brands/
-    #   link: https://anaconda.org/conda-forge/hololinked
-    #   name: anaconda
-    # - icon: fontawesome/brands/git
-    #   link: https://github.com/hololinked-dev/docs
-    #   name: source code for docs
     - icon: fontawesome/brands/discord
       link: https://discord.com/invite/kEz87zqQXh
       name: discord group
