@@ -182,7 +182,7 @@ When a value assignment was never called on the property, `default` is returned 
         )
     ```
 
-If default is desirable, one has to return it manually in the getter method by accessing the property [descriptor object directly](../#__codelineno-2-15).
+If default is desirable, one has to return it manually in the getter method by accessing the property [descriptor object directly](index.md#__codelineno-2-15).
 
 ### `class_member`
 

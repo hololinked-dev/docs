@@ -103,6 +103,8 @@ Additionally, **state machines** can constrain property and action execution:
 
 ---
 
+<a id="ready-to-get-started"></a>
+
 !!! tip "Ready to get started?"
     Please see:
 

@@ -106,7 +106,7 @@ CORS headers are set only for authenticated clients.
 > Note that for localhost, each port is considered a different domain. A web application and a server running on different ports on the same machine will not be recognised as being in the same domain.
 
 !!! warning
-    CORS does not prevent execution of an operation on the server. It only prevents web browsers from reading the response of an HTTP request and is not a security mechanism in itself that can protect an HTTP server. Use [security schemes](../../security) to protect your server instead.
+    CORS does not prevent execution of an operation on the server. It only prevents web browsers from reading the response of an HTTP request and is not a security mechanism in itself that can protect an HTTP server. Use [security schemes](../security.md) to protect your server instead.
 
 ## Remotely Stop
 

@@ -7,7 +7,7 @@ The purpose can be summarized as:
 - find by name, check existence, iterate and introspect affordances
 - implement group operations on affordances (`readmultipleproperties`, `writemultipleproperties`, `readallproperties`, `writeallproperties`)
 
-[Current Implementations](../UML/PDF/DescriptorRegistry.pdf) are:
+[Current Implementations](../assets/UML/PDF/DescriptorRegistry.pdf) are:
 
 - `PropertyRegistry` for managing property descriptors
 - `ActionRegistry` for managing action descriptors
