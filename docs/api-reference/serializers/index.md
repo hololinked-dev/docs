@@ -1,6 +1,6 @@
 
 
-::: hololinked.injection.Serializers
+::: hololinked.adapters.Serializers
     options:
         members:
             - default

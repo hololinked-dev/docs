@@ -1,5 +1,5 @@
 
-::: hololinked.injection.MetadataFormats
+::: hololinked.adapters.MetadataFormats
     options:
         members:
             - wot

@@ -1,6 +1,6 @@
 # StorageBackends
 
-::: hololinked.injection.StorageBackends
+::: hololinked.adapters.StorageBackends
     options:
         show_root_heading: true
         heading_level: 2
@@ -16,7 +16,7 @@
             - register
             - reset
 
-::: hololinked.injection.prepare_object_storage
+::: hololinked.adapters.prepare_object_storage
     options:
         show_root_heading: true
         heading_level: 2
