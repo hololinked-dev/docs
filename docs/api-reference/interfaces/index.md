@@ -11,9 +11,9 @@ own tech stack. If one needs a totally new feature, a base class needs to be def
 | Port | Registry | Adapters |
 | --- | --- | --- |
 | [`BaseSerializer`](serializer.md) | [`Serializers`](../serializers/index.md) | `hololinked.serializers` |
-| [`BaseSchemaValidator`](schema-validator.md) | [`SchemaValidators`](../injection/schema-validators.md) | `hololinked.schema_validators` |
-| [`BaseConfigurationRepository`](configuration-repository.md) | [`StorageBackends`](../injection/storage-backends.md) | `hololinked.storage` |
-| [`MetadataFormat`](metadata.md) | [`MetadataFormats`](../injection/metadata-formats.md) | `hololinked.metadata` |
-| [`BaseProtocolServer`](protocol-server.md) | [`ProtocolServers`](../injection/protocol-servers.md) | `hololinked.server` |
+| [`BaseSchemaValidator`](schema-validator.md) | [`SchemaValidators`](../adapters/schema-validators.md) | `hololinked.schema_validators` |
+| [`BaseConfigurationRepository`](configuration-repository.md) | [`StorageBackends`](../adapters/storage-backends.md) | `hololinked.storage` |
+| [`MetadataFormat`](metadata.md) | [`MetadataFormats`](../adapters/metadata-formats.md) | `hololinked.metadata` |
+| [`BaseProtocolServer`](protocol-server.md) | [`ProtocolServers`](../adapters/protocol-servers.md) | `hololinked.server` |
 
 See [Hexagonal Architecture](../../design/hexagonal-architecture.md) for the reasoning behind the split.

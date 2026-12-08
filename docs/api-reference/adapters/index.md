@@ -1,6 +1,6 @@
 # Adapter Registries
 
-::: hololinked.injection
+::: hololinked.adapters
     options:
         members: []
         show_root_heading: false
@@ -19,7 +19,7 @@ Each registry below resolves an implementation **by name, on first use**.
 The implementation is either already available in the package or can be supplied by the end user.
 All classes above are singletons, so anything set on them applies process-wide.
 
-::: hololinked.injection.AdapterRegistry
+::: hololinked.adapters.AdapterRegistry
     options:
         show_root_heading: true
         heading_level: 2
@@ -32,7 +32,7 @@ All classes above are singletons, so anything set on them applies process-wide.
             - install
             - forget_adapters
 
-::: hololinked.injection.Registry
+::: hololinked.adapters.Registry
     options:
         show_root_heading: true
         heading_level: 2

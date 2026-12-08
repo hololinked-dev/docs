@@ -163,11 +163,11 @@ nav:
                   - Schema: api-reference/td/bases/schema.md
       - Configuration: api-reference/global-config.md
       - Dependency Injection:
-          - Adapter Registries: api-reference/injection/index.md
-          - SchemaValidators: api-reference/injection/schema-validators.md
-          - StorageBackends: api-reference/injection/storage-backends.md
-          - MetadataFormats: api-reference/injection/metadata-formats.md
-          - ProtocolServers: api-reference/injection/protocol-servers.md
+          - Adapter Registries: api-reference/adapters/index.md
+          - SchemaValidators: api-reference/adapters/schema-validators.md
+          - StorageBackends: api-reference/adapters/storage-backends.md
+          - MetadataFormats: api-reference/adapters/metadata-formats.md
+          - ProtocolServers: api-reference/adapters/protocol-servers.md
   # Examples
   # - Examples:
   #     - Energy Meter: examples/energy-meter.md
