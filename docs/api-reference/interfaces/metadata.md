@@ -6,7 +6,7 @@ required to do this is defined here.
 
 A specific metadata format is a bundle of five classes: one per core component - Property, Action, Event and a common base class for common metadata among them, and a class that puts them together.
 
-The W3C Web of Things bundle in `hololinked.metadata.td` is the reference implementation, and maps
+The W3C Web of Things bundle in `hololinked.metadata.wot` is the reference implementation, and maps
 onto the five slots as:
 
 | slot | W3C WoT class |
@@ -39,9 +39,6 @@ Have a look at their code by using the links above.
             - generate
             - produce
             - add_interactions
-            - skip_properties
-            - skip_actions
-            - skip_events
             - skip_names
             - ignore_errors
             - json
@@ -81,3 +78,10 @@ Have a look at their code by using the links above.
     options:
         show_root_heading: true
         heading_level: 2
+
+::: hololinked.core.interfaces.metadata.ConformanceError
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - problems

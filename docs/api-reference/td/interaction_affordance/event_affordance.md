@@ -1,6 +1,6 @@
 
 
-::: hololinked.metadata.td.interaction_affordance.EventAffordance
+::: hololinked.metadata.wot.interaction_affordance.EventAffordance
    
 | field        | supported | meaning                       | default usage                  |
 |--------------|-----------|-------------------------------|--------------------------------|

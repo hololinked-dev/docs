@@ -2,7 +2,7 @@
 
 Unlike [`JSONSchemaValidator`](json-schema.md) and [`PydanticSchemaValidator`](pydantic.md), this one
 is **not** registered under a name in
-[`SchemaValidators`](../injection/schema-validators.md), as a default JSON schema validator is available. To use `FastJSONSchemaValidator`:
+[`SchemaValidators`](../adapters/schema-validators.md), as a default JSON schema validator is available. To use `FastJSONSchemaValidator`:
 
 ```python
 from hololinked import SchemaValidators

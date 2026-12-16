@@ -1,5 +1,5 @@
 
-::: hololinked.injection.SchemaValidators
+::: hololinked.adapters.SchemaValidators
     options:
         members:
             - json_schema

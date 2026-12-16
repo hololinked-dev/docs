@@ -1,6 +1,6 @@
 
 
-::: hololinked.metadata.td.interaction_affordance.PropertyAffordance
+::: hololinked.metadata.wot.interaction_affordance.PropertyAffordance
 
 ## TD Supported Fields
 

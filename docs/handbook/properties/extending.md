@@ -6,6 +6,7 @@ To create the property, inherit from the `Property` object and define the `__ini
 
 ```py title='Subclassing Property' linenums="1" hl_lines="16"
 from hololinked.core import Property, Thing
+from descriptorkit.parameterized import instance_descriptor
 
 
 class JPEG(Property):

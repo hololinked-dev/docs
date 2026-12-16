@@ -1,1 +1,1 @@
-::: hololinked.metadata.td.tm.ThingModel
+::: hololinked.metadata.wot.tm.ThingModel

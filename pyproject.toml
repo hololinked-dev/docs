@@ -33,6 +33,10 @@ dev = [
 repo = [
     "hololinked[all]"
 ]
+all = [
+    { include-group = "dev" },
+    { include-group = "repo" },
+]
 
 [tool.uv.sources]
 hololinked = { path = "repo/hololinked", editable = true }

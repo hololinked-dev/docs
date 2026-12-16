@@ -1,6 +1,6 @@
 
 
-::: hololinked.metadata.td.interaction_affordance.InteractionAffordance
+::: hololinked.metadata.wot.interaction_affordance.InteractionAffordance
     options:
         inherited_members: true
         members:
