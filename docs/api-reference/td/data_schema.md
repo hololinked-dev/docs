@@ -1,6 +1,6 @@
 # DataSchema
 
-::: hololinked.metadata.td.data_schema.DataSchema
+::: hololinked.metadata.wot.data_schema.DataSchema
     options:
         show_root_heading: true
         heading_level: 2
@@ -37,13 +37,13 @@
 
 See subclasses for more specific fields under same topic.
 
-::: hololinked.metadata.td.data_schema.BooleanSchema
+::: hololinked.metadata.wot.data_schema.BooleanSchema
     options:
         show_root_heading: true
         heading_level: 2
         members:
 
-::: hololinked.metadata.td.data_schema.StringSchema
+::: hololinked.metadata.wot.data_schema.StringSchema
     options:
         show_root_heading: true
         heading_level: 2
@@ -54,7 +54,7 @@ See subclasses for more specific fields under same topic.
             - contentEncoding
             - contentMediaType
 
-::: hololinked.metadata.td.data_schema.NumberSchema
+::: hololinked.metadata.wot.data_schema.NumberSchema
     options:
         show_root_heading: true
         heading_level: 2
@@ -65,7 +65,7 @@ See subclasses for more specific fields under same topic.
             - exclusiveMaximum
             - multipleOf
 
-::: hololinked.metadata.td.data_schema.ArraySchema
+::: hololinked.metadata.wot.data_schema.ArraySchema
     options:
         show_root_heading: true
         heading_level: 2
@@ -74,7 +74,7 @@ See subclasses for more specific fields under same topic.
             - minItems
             - maxItems
 
-::: hololinked.metadata.td.data_schema.ObjectSchema
+::: hololinked.metadata.wot.data_schema.ObjectSchema
     options:
         show_root_heading: true
         heading_level: 2
@@ -83,7 +83,7 @@ See subclasses for more specific fields under same topic.
             - required
             - additionalProperties
 
-::: hololinked.metadata.td.data_schema.SelectorSchema
+::: hololinked.metadata.wot.data_schema.SelectorSchema
     options:
         show_root_heading: true
         heading_level: 2
@@ -94,7 +94,7 @@ See subclasses for more specific fields under same topic.
             - minItems
             - maxItems
 
-::: hololinked.metadata.td.data_schema.EnumSchema
+::: hololinked.metadata.wot.data_schema.EnumSchema
     options:
         show_root_heading: true
         heading_level: 2

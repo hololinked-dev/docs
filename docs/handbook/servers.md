@@ -349,7 +349,7 @@ Give your properties, actions and events the same names as in the Thing Model, o
 Expose your `Thing` by binding the model to an instance of your class, and serve it over the protocol of your choice:
 
 ```python title="produce" linenums="1"
-from hololinked.metadata.td import ThingModel
+from hololinked.metadata.wot import ThingModel
 from dc_power_supply import DCPowerSupply
 
 thing_model = ThingModel.from_file("dcpowersupply.yaml")  # needs pip install pyyaml
@@ -378,7 +378,7 @@ run(servers=[http_server, zmq_server])
 To use your own definition of a property or action, specify its implementation class when "producing" your `Thing` instance:
 
 ```python title="produce" linenums="1"
-from hololinked.metadata.td import ThingModel
+from hololinked.metadata.wot import ThingModel
 from dc_power_supply import DCPowerSupply, KeithleyFunction, KeithleyProperty
 
 thing_model = ThingModel.from_file("dcpowersupply.yaml")  # needs pip install pyyaml

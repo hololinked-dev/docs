@@ -1,3 +1,3 @@
 
 
-::: hololinked.metadata.td.base.WoTSchema
+::: hololinked.metadata.wot.base.WoTSchema

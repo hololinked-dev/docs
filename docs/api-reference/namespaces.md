@@ -10,7 +10,7 @@ These are the important namespaces in the repository.
 | `hololinked.client`      | [`ObjectProxy`](clients/object-proxy.md), protocol specific client implementations, client abstractions and [`ClientFactory`](clients/base.md).                                                                                                                            |
 | `descriptorkit`          | Separate package ([repository](https://github.com/hololinked-dev/descriptorkit)), a fork of [`holoviz param`](https://param.holoviz.org/en/docs/latest/index.html) with implementation specific modifications, providing the descriptor machinery `Property` builds on. |
 | `hololinked.storage`     | Database clients for data persistence.                                                                                                                                                                                                                                     |
-| `hololinked.metadata`    | Device description languages a `Thing` can be described in. `hololinked.metadata.td` holds the W3C Web of Things Thing Description/[ThingModel](td/tm.md) parsing and generation. |
+| `hololinked.metadata`    | Device description languages a `Thing` can be described in. `hololinked.metadata.wot` holds the W3C Web of Things Thing Description/[ThingModel](td/tm.md) parsing and generation. |
 | `hololinked.adapters`   | Dependency injection layer, holds the lazy adapter registries like `Serializers`, `SchemaValidators`, `StorageBackends` and `MetadataFormats` that resolve an implementation by name on first use. |
 | `hololinked.schema_validators` | Validators that check property, action and event payloads against a schema (JSON Schema, fastjsonschema, pydantic). |
 

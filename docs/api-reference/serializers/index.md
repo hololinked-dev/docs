@@ -24,7 +24,7 @@
             - get_allowed_content_types
             - reset
 
-::: hololinked.injection.ContentTypeMap
+::: hololinked.adapters.ContentTypeMap
     options:
         show_root_heading: true
         heading_level: 2

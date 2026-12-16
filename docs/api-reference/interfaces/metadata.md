@@ -6,7 +6,7 @@ required to do this is defined here.
 
 A specific metadata format is a bundle of five classes: one per core component - Property, Action, Event and a common base class for common metadata among them, and a class that puts them together.
 
-The W3C Web of Things bundle in `hololinked.metadata.td` is the reference implementation, and maps
+The W3C Web of Things bundle in `hololinked.metadata.wot` is the reference implementation, and maps
 onto the five slots as:
 
 | slot | W3C WoT class |
