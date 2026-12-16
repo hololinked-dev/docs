@@ -39,9 +39,6 @@ Have a look at their code by using the links above.
             - generate
             - produce
             - add_interactions
-            - skip_properties
-            - skip_actions
-            - skip_events
             - skip_names
             - ignore_errors
             - json
@@ -81,3 +78,10 @@ Have a look at their code by using the links above.
     options:
         show_root_heading: true
         heading_level: 2
+
+::: hololinked.core.interfaces.metadata.ConformanceError
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - problems

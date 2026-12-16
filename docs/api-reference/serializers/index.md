@@ -23,3 +23,9 @@
             - get_content_types
             - get_allowed_content_types
             - reset
+
+::: hololinked.injection.ContentTypeMap
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:

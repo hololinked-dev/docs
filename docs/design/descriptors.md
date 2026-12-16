@@ -46,7 +46,7 @@ A superset of the above code with significantly more functionality can be implem
 
 - `@property` decorators, validated object attributes ([`param`](https://param.holoviz.org/), [`traitlets`](https://traitlets.readthedocs.io/en/stable/), [`attrs`](https://www.attrs.org/en/stable/) etc.)
 - Python bound methods, `@classmethod`, `@staticmethod`
-- ORMs for database packages like `SQLAlchemy`, `Django ORM` where SQL statements are automatically generated
+- ORMs for database packages like `SQLAlchemy`, `Django ORM` where SQL statements are automatically generated from object attributes or imperative/declarative mappings are supported
 
 Accessing an interaction affordance should give the following behaviour:
 
@@ -54,15 +54,17 @@ Accessing an interaction affordance should give the following behaviour:
 | ---------- | ----------------------- | --------------------- | ------------------------------------------------------------------------- |
 | Properties | `Property` object       | `Property` value      | holds `Property` metadata and performs get, set & delete                  |
 | Actions    | unbound `Action` object | bound `Action`        | holds `Action` metadata and implements `__call__` with payload validation |
-| Events     | `Event` object          | event publisher       | holds `Event` metadata and handles generation of `EventPublisher`         |
+| Events     | `Event` object          | event publisher       | holds `Event` metadata and handles generation of an `EventPublisher`      |
 
 The same DC power supply example can be rewritten using descriptors as follows:
 
 ```py linenums="1"
 class DCPowerSupply(Thing):
 
-    voltage = Property(model=float, default=0.0, min=0, max=30, observable=True,
-        description="Voltage set point of the power supply.")
+    voltage = Property(
+        model=float, default=0.0, min=0, max=30, observable=True,
+        description="Voltage set point of the power supply."
+    )
 
     @voltage.setter
     def set_voltage(self, value: float) -> None:

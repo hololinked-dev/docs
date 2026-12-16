@@ -1,5 +1,22 @@
-<!-- 
+# DataSchema
+
 ::: hololinked.metadata.td.data_schema.DataSchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - title
+            - titles
+            - description
+            - descriptions
+            - const
+            - default
+            - readOnly
+            - writeOnly
+            - format
+            - unit
+            - type
+            - oneOf
 
 ## TD Supported Fields
 
@@ -18,4 +35,68 @@
 | type         | ✔️ | Provides a type for the property | typed inferred from specific subclass of `Property`, pydantic models are considered as an `object` currently even when having only one field or a root model (will be fixed in a future release |
 | oneOf        | ✔️ | Provides a list of possible values | Usually for properties with `allow_None` apart from its own `type` |
 
-See subclasses for more specific fields under same topic. -->
+See subclasses for more specific fields under same topic.
+
+::: hololinked.metadata.td.data_schema.BooleanSchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+
+::: hololinked.metadata.td.data_schema.StringSchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - pattern
+            - minLength
+            - maxLength
+            - contentEncoding
+            - contentMediaType
+
+::: hololinked.metadata.td.data_schema.NumberSchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - minimum
+            - maximum
+            - exclusiveMinimum
+            - exclusiveMaximum
+            - multipleOf
+
+::: hololinked.metadata.td.data_schema.ArraySchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - items
+            - minItems
+            - maxItems
+
+::: hololinked.metadata.td.data_schema.ObjectSchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - properties
+            - required
+            - additionalProperties
+
+::: hololinked.metadata.td.data_schema.SelectorSchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - properties
+            - required
+            - items
+            - minItems
+            - maxItems
+
+::: hololinked.metadata.td.data_schema.EnumSchema
+    options:
+        show_root_heading: true
+        heading_level: 2
+        members:
+            - enum
